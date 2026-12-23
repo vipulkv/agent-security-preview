@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Agent security testing with Rook Scan · Draft preview</title>
-<meta name="description" content="Draft preview. Rook Scan reads the files an AI agent loads, quotes the line behind every finding, and fails a build only on findings decided by fixed facts.">
+<meta name="description" content="Draft preview. Rook Scan reads the files an AI agent loads, quotes the line behind every finding, and fails a build only on findings decided by fixed facts. Planned for 26 Dec 2026.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -23,6 +23,7 @@ body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);f
 a{color:var(--blue);text-underline-offset:3px}
 a:focus-visible,button:focus-visible,[tabindex]:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
 code,.mono{font-family:var(--mono);font-size:.88em}
+p code,li code,td code,h3 code{white-space:nowrap}
 .wrap{max-width:var(--wrap);margin:0 auto;padding:0 28px}
 
 /* draft bar */
@@ -94,7 +95,6 @@ section.band{padding:84px 0;border-top:1px solid var(--rule)}
 .kicker{font-family:var(--mono);font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--graphite);margin:0 0 12px}
 h2{font-size:clamp(30px,3.2vw,42px);line-height:1.06;letter-spacing:-.03em;margin:0 0 16px;font-weight:700}
 .sub{font-size:18px;color:#2C2F34;max-width:44em;margin:0 0 36px}
-.confirm{display:inline-block;font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;background:var(--marker);color:var(--ink);border:1px dashed var(--ink);border-radius:4px;padding:2px 7px;vertical-align:middle;margin-left:10px}
 
 /* reads */
 .reads{border-top:1px solid var(--ink)}
@@ -198,8 +198,7 @@ footer p{margin:0 0 6px}
 
 <div class="draft" role="note"><div class="wrap">
   <span><b>Draft preview</b> for TestMu AI marketing. Not an official TestMu AI page.</span>
-  <span>Rook Scan releases on 26 Dec 2026 in Rook CLI 0.2.x.</span>
-  <span>Parts tagged <b>Confirm 24 Dec</b> are not yet confirmed for that release.</span>
+  <span>Describes Rook Scan as planned for 26 Dec 2026 in Rook CLI 0.2.x.</span>
 </div></div>
 
 <header class="nav"><div class="wrap">
@@ -215,18 +214,19 @@ footer p{margin:0 0 6px}
     <h1>Read every file your agent trusts. <span>Before it ships.</span></h1>
     <p class="lede"><code>rook scan</code> checks the MCP servers, skills, plugins, hooks, settings and instruction files an AI agent loads, and the agent's own tool code. Every finding points to the file and quotes the line behind it. Only findings decided by fixed facts can fail your build.</p>
     <div class="install" id="install">
-      <div class="install-head"><span>Terminal · Node.js 22 or newer</span><button class="copy" type="button" data-copy="npm install -g @testmuai/rook@latest&#10;rook scan .">Copy</button></div>
+      <div class="install-head"><span>Terminal · Node.js 22 or newer</span><button class="copy" type="button" data-copy="npm install -g @testmuai/rook@latest&#10;rook login&#10;rook scan .">Copy</button></div>
 <pre>npm install -g @testmuai/rook@latest
+rook login    <i># sign in once</i>
 rook scan .   <i># prints findings, exits 0</i></pre>
     </div>
     <ul class="facts" aria-label="How the scan runs">
-      <li>Works signed out</li><li>No model calls</li><li>Spends no credits</li><li>No network unless you allow it</li>
+      <li>Files stay on your machine</li><li>No model calls</li><li>Spends no credits</li><li>Lookups only when you ask</li>
     </ul>
     <div class="ctas">
       <a class="btn btn-dark" href="https://www.testmuai.com/agent-assurance/">Start the 7-day free trial</a>
       <a class="btn btn-line" href="#reads">See what it reads</a>
     </div>
-    <p class="release">New in Rook CLI 0.2.x · 26 Dec 2026</p>
+    <p class="release">Coming to Rook CLI 0.2.x on 26 Dec 2026</p>
   </div>
 
   <div class="review" aria-label="Example: findings pinned to the lines they quote">
@@ -371,6 +371,7 @@ since last scan: nothing to compare
           <tr><td class="code-cell">1</td><td>A fact finding meets your <code>--fail-on</code> level</td></tr>
           <tr><td class="code-cell">2</td><td>Could not finish, with the reason: an unreadable file, a failed rule, a bad baseline</td></tr>
           <tr><td class="code-cell">3</td><td>Gate set, nothing blocks, but a check it needs did not run, such as package lookups without <code>--lookups</code></td></tr>
+          <tr><td class="code-cell">4</td><td>Not signed in. Run <code>rook login</code></td></tr>
           <tr><td class="code-cell">5</td><td>Nothing to scan</td></tr>
           <tr><td class="code-cell">130 / 143</td><td>Interrupted or terminated</td></tr>
         </tbody>
@@ -383,17 +384,17 @@ since last scan: nothing to compare
 <section class="band" id="local"><div class="wrap">
   <p class="kicker">Stays on your machine</p>
   <h2>A scanner that runs nothing it reads.</h2>
-  <p class="sub">A scanner should not run what it inspects. Rook Scan reads files and stops there.</p>
+  <p class="sub">Rook Scan reads files and reports. Nothing in the folder is run, uploaded or changed.</p>
   <div class="promises">
-    <div class="promise"><h3>Runs nothing, starts nothing</h3><p>No scanned code runs, no MCP server starts, and no model is called. A link is followed only when it stays inside the folder; any other link that could hide something is reported.</p></div>
-    <div class="promise"><h3>Offline until you say otherwise</h3><p><code>--lookups</code> allows public advisory queries. A package that comes from your private registry is never named to a public service.</p></div>
-    <div class="promise"><h3>Keys stay masked</h3><p>A key is quoted as its first four characters, its length and a short hash, so the saved files are safe to commit. Bring your own secret scanner with <code>--secrets</code>; checking a key with its issuer needs <code>--verify-secrets</code>.</p></div>
+    <div class="promise"><h3>Runs nothing, starts nothing</h3><p>Your files are read on your machine and never uploaded. No scanned code runs, no MCP server starts, and no model is called. A link is followed only when it stays inside the folder; any other link that could hide something is reported.</p></div>
+    <div class="promise"><h3>Lookups only when you ask</h3><p>Apart from checking your sign-in, the scan calls out only when you pass <code>--lookups</code>: public advisory, known-exploited and package registry data, so checks like "known advisory" and "reported as malicious" can run. A package from your private registry is never named to a public service.</p></div>
+    <div class="promise"><h3>Keys stay masked</h3><p>A key is quoted as its first four characters, its length and a short hash, so the saved files are safe to commit. For a full credential sweep, <code>--secrets</code> runs a secret scanner you have installed and folds its results in. Asking each key's issuer whether it is live takes a separate flag, <code>--verify-secrets</code>.</p></div>
     <div class="promise"><h3>Every scan kept</h3><p>Each scan is saved in its own folder with the repository, branch, commit and who ran it, plus what is new or gone since the last scan. The last 50 are kept.</p></div>
   </div>
 </div></section>
 
 <section class="band" id="proof"><div class="wrap">
-  <p class="kicker">From suspicion to proof <span class="confirm">Confirm 24 Dec</span></p>
+  <p class="kicker">From suspicion to proof</p>
   <h2>A scan finding is a suspicion until a run proves it.</h2>
   <p class="sub"><code>rook generate --from-scan</code> writes an attack scenario for each finding a run can test. <code>rook run</code> then attacks your agent in staging and judges what it actually changed. Only that run can mark a finding Confirmed.</p>
 <div class="flow">rook scan .                  <span style="color:var(--graphite)"># what is exposed</span>
@@ -406,7 +407,7 @@ rook run                     <span style="color:var(--graphite)"># Pass, Fail or
     <div class="step unv"><b>Unable to verify</b><span>Rook could not see enough. Never counted as a pass.</span></div>
     <div class="step"><b>Not testable</b><span>No run can test it, such as a key in a file.</span></div>
   </div>
-  <p class="outputs">In the local viewer, <code>rook ui --local</code> lists every scan with its findings, and each finding shows how to fix it with a copy button. <span class="confirm">Confirm 24 Dec</span></p>
+  <p class="outputs">In the viewer, <code>rook ui --local</code> and the hosted app, every scan is listed with its findings, and each finding shows how to fix it with a copy button.</p>
 </div></section>
 
 <section class="band" id="limits"><div class="wrap">
@@ -428,7 +429,7 @@ rook run                     <span style="color:var(--graphite)"># Pass, Fail or
 
 <section class="band" id="price"><div class="wrap">
   <div class="price">
-    <p><strong>Rook Scan is part of Agent Assurance.</strong> The static scan needs no account and spends no credits. Adversarial runs use your plan: from $49 a unit a month, with a 7-day free trial and 10,000 credits.</p>
+    <p><strong>Rook Scan is part of Agent Assurance.</strong> Sign in with your TestMu AI account to scan; the scan itself spends no credits. Adversarial runs use your plan: from $49 a unit a month, with a 7-day free trial and 10,000 credits.</p>
     <div class="ctas"><a class="btn btn-dark" href="https://www.testmuai.com/agent-assurance/">Start the 7-day free trial</a><a class="btn btn-line" href="#install">Install Rook CLI</a></div>
   </div>
 </div></section>
@@ -436,8 +437,8 @@ rook run                     <span style="color:var(--graphite)"># Pass, Fail or
 <section class="band" id="faq"><div class="wrap">
   <p class="kicker">Questions</p>
   <h2>Before you run it.</h2>
-  <details><summary>Do I need a TestMu AI account to scan?</summary><p>No. <code>rook scan</code> works signed out and spends no credits. You need an account for adversarial runs and the hosted app.</p></details>
-  <details><summary>Does any of my code leave my machine?</summary><p>No model is called, and in this release scan results stay in your project folder. Network calls are off unless you pass <code>--lookups</code> (public advisory queries) or <code>--verify-secrets</code> (checking a found key with its issuer).</p></details>
+  <details><summary>Do I need a TestMu AI account to scan?</summary><p>Yes. Run <code>rook login</code> once; the 7-day free trial works. The scan itself spends no credits.</p></details>
+  <details><summary>Does any of my code leave my machine?</summary><p>Your files never leave your machine and no model is called. Findings, with keys masked, are saved in your project folder and shown in the viewer. Beyond checking your sign-in, the scan calls out only when you pass <code>--lookups</code> (public advisory and package data) or <code>--verify-secrets</code> (asking a key's issuer whether it is live).</p></details>
   <details><summary>Can it break my CI?</summary><p>Only if you ask it to. A plain scan exits 0. With <code>--fail-on</code>, only fact findings this scan found can fail the build. Pattern findings, switched-off servers and files outside the diff never do.</p></details>
   <details><summary>How is this different from Rook's adversarial runs?</summary><p>Rook Scan reads files and reports what is exposed, with no model calls. <code>rook run --class adversarial</code>, available today, attacks the running agent in staging and decides each verdict from what the agent changed. They answer different questions; use both.</p></details>
   <details><summary>Which agents does it work with?</summary><p>Any agent whose configuration, skills, instructions or tool code live in a folder you can point it at, such as projects built on Claude Code, Codex and common agent frameworks. It reads files only, so it does not matter where the agent runs.</p></details>
@@ -445,8 +446,8 @@ rook run                     <span style="color:var(--graphite)"># Pass, Fail or
 </main>
 
 <footer><div class="wrap">
-  <p>Draft preview prepared for TestMu AI marketing review, 23 Dec 2026. Not an official TestMu AI page. Sample data is fictional.</p>
-  <p>Rook Scan releases on 26 Dec 2026 in Rook CLI 0.2.x. Parts tagged Confirm 24 Dec are planned for that release and not yet confirmed.</p>
+  <p>Draft preview prepared for TestMu AI marketing review. Not an official TestMu AI page. Sample data is fictional.</p>
+  <p>Describes Rook Scan as planned for 26 Dec 2026 in Rook CLI 0.2.x.</p>
 </div></footer>
 
 <script>
